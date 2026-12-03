@@ -25,18 +25,32 @@ function LoginForm() {
       return;
     }
     setLoading(true);
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    if (error || !data.user) {
-      setError("بيانات الدخول غير صحيحة — تأكد من الإيميل وكلمة السر وحاول تاني.");
-      setLoading(false);
-      return;
-    }
-    if (data.user.email !== ADMIN_EMAIL) {
-      await supabase.auth.signOut();
-      setError("هذا الحساب غير مصرّح له بإدارة المتجر.");
+    // مهلة 20 ثانية: لو طلب الدخول علّق (بيحصل أحياناً على الدومين المخصص)
+    // نرجّع الزر ونعرض رسالة بدل ما الصفحة تفضل معلّقة للأبد.
+    const timeout = new Promise<never>((_resolve, reject) =>
+      setTimeout(() => reject(new Error("timeout")), 20000)
+    );
+    try {
+      const { data, error } = await Promise.race([
+        supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        }),
+        timeout,
+      ]);
+      if (error || !data.user) {
+        setError("بيانات الدخول غير صحيحة — تأكد من الإيميل وكلمة السر وحاول تاني.");
+        setLoading(false);
+        return;
+      }
+      if (data.user.email !== ADMIN_EMAIL) {
+        await supabase.auth.signOut();
+        setError("هذا الحساب غير مصرّح له بإدارة المتجر.");
+        setLoading(false);
+        return;
+      }
+    } catch {
+      setError("انتهت مهلة الاتصال — الطلب علّق ومفيش رد. جرّب تسجيل الدخول تاني، ولو اتكررت جرّب من رابط vercel.app.");
       setLoading(false);
       return;
     }
