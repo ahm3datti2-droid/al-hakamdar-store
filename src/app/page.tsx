@@ -21,7 +21,7 @@ export default async function HomePage() {
           <div>
             <p className="eyebrow text-[#D4AF37]">AL-HAKAMDAR STORE · 👑</p>
             <h1 className="mt-4 text-4xl font-black leading-tight md:text-5xl">
-              موبايلك الجديد…{" "}
+              موبايلك الجديد{" "}
               <span className="gold-text">من عند الحكمدار</span>
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-white/75">
