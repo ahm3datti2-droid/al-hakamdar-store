@@ -164,3 +164,20 @@ create policy "admin write product images" on storage.objects
     bucket_id = 'product-images'
     and (auth.jwt() ->> 'email') = 'abwyadh209@gmail.com'
   );
+
+-- ============================================================
+--  منح الصلاحيات على الجداول (GRANTS)
+--  مهم: RLS لوحده لا يكفي — الجداول المنشأة بـ SQL خام لا تأخذ
+--  منحاً تلقائية، فبدون هذه الأسطر يرجع خطأ 42501
+--  "permission denied" حتى مع وجود السياسات.
+--  الكتابة تظل مقيدة بسياسات RLS (إيميل الأدمن فقط).
+-- ============================================================
+grant select on public.categories, public.brands, public.products to anon, authenticated;
+grant select, insert, update, delete on public.categories, public.brands, public.products to authenticated;
+grant select, insert on public.orders to anon;
+grant select, insert, update, delete on public.orders to authenticated;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+alter default privileges in schema public grant select on tables to anon, authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public grant all on tables to service_role;
