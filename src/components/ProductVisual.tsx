@@ -25,8 +25,8 @@ const LABELS: Record<Product["visual"], string> = {
 };
 
 /**
- * بطاقة منتج أنيقة — placeholder واضح باسم الموديل، وليست صورة
- * حقيقية للمنتج. تُستبدل بصور حقيقية لاحقاً من المتجر.
+ * بطاقة منتج — لو المنتج له صور مرفوعة بتعرض أول صورة،
+ * ولو مفيش صور بتعرض بطاقة أنيقة باسم الموديل (placeholder واضح).
  */
 export default function ProductVisual({
   product,
@@ -35,6 +35,25 @@ export default function ProductVisual({
   product: Product;
   large?: boolean;
 }) {
+  const firstImage = product.images?.[0];
+  if (firstImage) {
+    return (
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-neutral-100">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={firstImage}
+          alt={product.name}
+          className="h-full w-full object-cover"
+          loading={large ? "eager" : "lazy"}
+        />
+        {product.images && product.images.length > 1 && (
+          <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-bold text-white">
+            {product.images.length} صور
+          </span>
+        )}
+      </div>
+    );
+  }
   return (
     <div
       className="relative flex aspect-[4/3] w-full flex-col items-center justify-center overflow-hidden rounded-2xl"

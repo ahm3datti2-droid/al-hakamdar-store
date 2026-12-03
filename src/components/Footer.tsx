@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORIES } from "@/data/products";
+import { getStoreData } from "@/lib/store";
 import { WHATSAPP_NUMBER, whatsappGeneralUrl } from "@/lib/whatsapp";
 
-export default function Footer() {
+export default async function Footer() {
+  const { categories } = await getStoreData();
+  const CATEGORIES = categories;
   return (
     <footer className="mt-20 bg-[#0B0B0B] text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4 md:px-8">

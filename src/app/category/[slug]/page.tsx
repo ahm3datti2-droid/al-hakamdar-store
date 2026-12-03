@@ -1,25 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  ACCESSORY_SUBS,
-  CATEGORIES,
-  MAINTENANCE_SERVICES,
-  OFFERS,
-  getCategory,
-  productsInCategory,
-} from "@/data/products";
+import { MAINTENANCE_SERVICES, OFFERS, getCategory as getStaticCategory } from "@/data/products";
+import { getStoreData, getStoreProductsInCategory, getAccessorySubs } from "@/lib/store";
 import CategoryClient from "./CategoryClient";
 
-export function generateStaticParams() {
-  return CATEGORIES.map((c) => ({ slug: c.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
 }: {
   params: { slug: string };
 }): Promise<Metadata> {
-  const cat = getCategory(params.slug);
+  const { categories } = await getStoreData();
+  const cat = categories.find((c) => c.slug === params.slug) ?? getStaticCategory(params.slug);
   if (!cat) return { title: "القسم غير موجود | الحكمدار ستور" };
   return {
     title: `${cat.name} | الحكمدار ستور`,
@@ -27,8 +20,10 @@ export async function generateMetadata({
   };
 }
 
-export default function CategoryPage({ params }: { params: { slug: string } }) {
-  const cat = getCategory(params.slug);
+export default async function CategoryPage({ params }: { params: { slug: string } }) {
+  const { categories } = await getStoreData();
+  const cat =
+    categories.find((c) => c.slug === params.slug) ?? getStaticCategory(params.slug);
   if (!cat) notFound();
 
   // Maintenance & offers are sections with their own pages — list their content here too.
@@ -86,14 +81,14 @@ export default function CategoryPage({ params }: { params: { slug: string } }) {
     );
   }
 
-  const products = productsInCategory(cat.slug);
+  const products = await getStoreProductsInCategory(cat.slug);
   return (
     <CategoryClient
       slug={cat.slug}
       name={cat.name}
       tagline={cat.tagline}
       products={products}
-      subs={cat.slug === "accessories" ? ACCESSORY_SUBS : undefined}
+      subs={cat.slug === "accessories" ? getAccessorySubs() : undefined}
     />
   );
 }

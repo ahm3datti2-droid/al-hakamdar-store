@@ -3,7 +3,8 @@ import { Cairo } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { SITE_URL, WHATSAPP_NUMBER, whatsappGeneralUrl } from "@/lib/whatsapp";
+import StoreChrome from "@/components/StoreChrome";
+import { SITE_URL } from "@/lib/whatsapp";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -55,18 +56,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl">
       <body className={`${cairo.className} bg-[#faf8f2] text-neutral-900 antialiased`}>
-        <Header />
-        <main className="min-h-[60vh]">{children}</main>
-        <Footer />
-        <a
-          href={whatsappGeneralUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`تواصل واتساب — ${WHATSAPP_NUMBER}`}
-          className="fixed bottom-5 left-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-2xl text-white shadow-xl transition hover:scale-105"
-        >
-          <span aria-hidden="true">✆</span>
-        </a>
+        <StoreChrome header={<Header />} footer={<Footer />}>{children}</StoreChrome>
       </body>
     </html>
   );

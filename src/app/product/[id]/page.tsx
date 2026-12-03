@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PRODUCTS, getCategory, getProduct, relatedProducts } from "@/data/products";
+import { getCategory } from "@/data/products";
+import { getStoreProduct, getRelatedProducts } from "@/lib/store";
+import { formatPrice } from "@/lib/format";
 import ProductCard from "@/components/ProductCard";
 import ProductVisual from "@/components/ProductVisual";
+import OrderForm from "@/components/OrderForm";
 import { whatsappOrderUrl } from "@/lib/whatsapp";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ id: p.id }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
 }: {
   params: { id: string };
 }): Promise<Metadata> {
-  const product = getProduct(params.id);
+  const product = await getStoreProduct(params.id);
   if (!product) return { title: "المنتج غير موجود | الحكمدار ستور" };
   return {
     title: `${product.name} | الحكمدار ستور`,
@@ -23,15 +24,17 @@ export async function generateMetadata({
     openGraph: {
       title: `${product.name} | الحكمدار ستور`,
       description: product.description,
-      images: [{ url: "/logo.jpg", alt: product.name }],
+      images: [{ url: product.images?.[0] ?? "/logo.jpg", alt: product.name }],
     },
   };
 }
 
-export default function ProductPage({ params }: { params: { id: string } }) {
-  const product = getProduct(params.id);
+export default async function ProductPage({ params }: { params: { id: string } }) {
+  const product = await getStoreProduct(params.id);
   if (!product) notFound();
   const mainCat = getCategory(product.categories[0]);
+  const related = await getRelatedProducts(product);
+  const outOfStock = product.stockStatus === "out_of_stock";
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 md:px-8">
@@ -50,9 +53,19 @@ export default function ProductPage({ params }: { params: { id: string } }) {
       <div className="mt-8 grid gap-10 md:grid-cols-2 md:gap-16">
         <div>
           <ProductVisual product={product} large />
-          <p className="mt-3 text-center text-xs text-neutral-500">
-            بطاقة توضيحية باسم الموديل — الصورة الحقيقية للمنتج تُضاف لاحقاً.
-          </p>
+          {(!product.images || product.images.length === 0) && (
+            <p className="mt-3 text-center text-xs text-neutral-500">
+              بطاقة توضيحية باسم الموديل — الصورة الحقيقية للمنتج تُضاف لاحقاً.
+            </p>
+          )}
+          {product.images && product.images.length > 1 && (
+            <div className="mt-3 grid grid-cols-4 gap-2">
+              {product.images.slice(1).map((url) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={url} src={url} alt={product.name} className="aspect-square w-full rounded-xl object-cover" loading="lazy" />
+              ))}
+            </div>
+          )}
         </div>
         <div>
           {product.badge && (
@@ -62,7 +75,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
           )}
           <h1 className="mt-4 text-3xl font-black md:text-4xl">{product.name}</h1>
           <p className="mt-2 text-sm text-neutral-500">
-            {product.categories.map((c) => getCategory(c)?.name).filter(Boolean).join(" · ")}
+            {product.categories.map((c) => getCategory(c)?.name ?? c).filter(Boolean).join(" · ")}
             {" · "}
             {product.brand}
           </p>
@@ -73,6 +86,11 @@ export default function ProductPage({ params }: { params: { id: string } }) {
             <p className="mt-3 inline-block rounded-full border border-[#C9A227] bg-[#FBF3D5] px-4 py-2 text-sm font-bold">
               {product.condition}
             </p>
+            {outOfStock && (
+              <p className="mt-3 inline-block rounded-full bg-red-100 px-4 py-2 text-sm font-bold text-red-700">
+                غير متاح حالياً
+              </p>
+            )}
             {product.condition.startsWith("مستعمل") && (
               <p className="mt-3 text-sm leading-relaxed text-neutral-500">
                 الموبايل مفحوص بالكامل قبل العرض: بطارية وشاشة وسماعة وكاميرا.
@@ -92,10 +110,25 @@ export default function ProductPage({ params }: { params: { id: string } }) {
             </ul>
           </div>
 
-          <p className="mt-8 text-2xl font-black">السعر عبر واتساب</p>
-          <p className="mt-1 text-sm text-neutral-500">
-            الأسعار لا تُنشر على الموقع — اسأل عن السعر وهنرد عليك بتأكيد التوفر.
-          </p>
+          {product.price !== null && product.price !== undefined ? (
+            <div className="mt-8">
+              <p className="text-2xl font-black">
+                {formatPrice(product.price)}
+                {product.oldPrice ? (
+                  <span className="mr-3 text-base font-normal text-neutral-400 line-through">
+                    {formatPrice(product.oldPrice)}
+                  </span>
+                ) : null}
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="mt-8 text-2xl font-black">السعر عبر واتساب</p>
+              <p className="mt-1 text-sm text-neutral-500">
+                الأسعار لا تُنشر على الموقع — اسأل عن السعر وهنرد عليك بتأكيد التوفر.
+              </p>
+            </>
+          )}
           <a
             href={whatsappOrderUrl(product.name)}
             target="_blank"
@@ -107,13 +140,15 @@ export default function ProductPage({ params }: { params: { id: string } }) {
           <p className="mt-3 text-center text-xs text-neutral-500">
             الرسالة هتوصل جاهزة باسم المنتج — زوّد أي سؤال قبل الإرسال.
           </p>
+
+          <OrderForm product={product} />
         </div>
       </div>
 
       <section className="mt-20 border-t border-neutral-200 pt-10">
         <h2 className="text-2xl font-black">منتجات مشابهة</h2>
         <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {relatedProducts(product).map((p) => (
+          {related.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
         </div>

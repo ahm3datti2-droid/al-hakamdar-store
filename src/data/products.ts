@@ -109,6 +109,12 @@ export interface Product {
   /** visual kind for the elegant placeholder card */
   visual: "phone" | "iphone" | "android" | "case" | "screen" | "charger" | "headphones" | "watch" | "powerbank";
   gradient: string;
+  /** من قاعدة البيانات — null يعني "السعر عبر واتساب" */
+  price?: number | null;
+  oldPrice?: number | null;
+  stockStatus?: "available" | "out_of_stock";
+  /** روابط صور مرفوعة — لو فاضية بيظهر الـ placeholder الأنيق */
+  images?: string[];
 }
 
 export const PRODUCTS: Product[] = [

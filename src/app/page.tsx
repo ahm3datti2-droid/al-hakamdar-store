@@ -1,11 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORIES, OFFERS, PRODUCTS, MAINTENANCE_SERVICES } from "@/data/products";
+import { OFFERS, MAINTENANCE_SERVICES } from "@/data/products";
+import { getStoreData } from "@/lib/store";
 import ProductCard from "@/components/ProductCard";
 import SearchBar from "@/components/SearchBar";
 import { whatsappGeneralUrl } from "@/lib/whatsapp";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const { categories: CATEGORIES, products: PRODUCTS } = await getStoreData();
   const featured = PRODUCTS.filter((p) => p.isFeatured);
   const newest = PRODUCTS.filter((p) => p.categories.includes("new-phones")).slice(0, 4);
 

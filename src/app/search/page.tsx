@@ -1,15 +1,16 @@
-"use client";
-
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import { searchProducts } from "@/data/products";
+import { searchStoreProducts } from "@/lib/store";
 import ProductCard from "@/components/ProductCard";
 import SearchBar from "@/components/SearchBar";
 
-function SearchContent() {
-  const params = useSearchParams();
-  const q = params.get("q") ?? "";
-  const results = searchProducts(q);
+export const dynamic = "force-dynamic";
+
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams: { q?: string };
+}) {
+  const q = searchParams.q ?? "";
+  const results = await searchStoreProducts(q);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 md:px-8">
@@ -41,13 +42,5 @@ function SearchContent() {
         </p>
       )}
     </div>
-  );
-}
-
-export default function SearchPage() {
-  return (
-    <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-12 md:px-8">جاري البحث…</div>}>
-      <SearchContent />
-    </Suspense>
   );
 }

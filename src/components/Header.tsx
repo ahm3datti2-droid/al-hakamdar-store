@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORIES } from "@/data/products";
+import { getStoreData } from "@/lib/store";
 import { WHATSAPP_NUMBER, whatsappGeneralUrl } from "@/lib/whatsapp";
 import SearchBar from "./SearchBar";
 
-export default function Header() {
+export default async function Header() {
+  const { categories } = await getStoreData();
+  const CATEGORIES = categories;
   return (
     <header className="sticky top-0 z-50 bg-[#0B0B0B] text-white shadow-lg">
       {/* top strip */}
