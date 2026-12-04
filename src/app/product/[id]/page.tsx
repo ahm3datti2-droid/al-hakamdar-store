@@ -62,7 +62,7 @@ export default async function ProductPage({ params }: { params: { id: string } }
             <div className="mt-3 grid grid-cols-4 gap-2">
               {product.images.slice(1).map((url) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={url} src={url} alt={product.name} className="aspect-square w-full rounded-xl object-cover" loading="lazy" />
+                <img key={url} src={url} alt={product.name} className="aspect-square w-full rounded-xl bg-neutral-100 object-contain" loading="lazy" />
               ))}
             </div>
           )}

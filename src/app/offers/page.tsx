@@ -18,6 +18,11 @@ export default function OffersPage() {
         عروض المتجر الحالية — وصف العرض فقط، بدون نسبة خصم مخترعة أو سعر قديم
         وهمي. اسأل عن تفاصيل أي عرض على واتساب.
       </p>
+      {OFFERS.length === 0 ? (
+        <p className="mt-10 rounded-2xl border-2 border-dashed border-[#D4AF37] bg-[#FBF3D5] px-5 py-8 text-center text-sm leading-relaxed text-neutral-600">
+          لا توجد عروض حالياً — اسألنا على واتساب عن أحدث العروض والخصومات.
+        </p>
+      ) : (
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         {OFFERS.map((o) => (
           <article key={o.id} className="rounded-2xl border-2 border-dashed border-[#D4AF37] bg-[#FBF3D5] p-6">
@@ -35,6 +40,7 @@ export default function OffersPage() {
           </article>
         ))}
       </div>
+      )}
       <p className="mt-10 rounded-2xl bg-white px-5 py-4 text-center text-sm leading-relaxed text-neutral-600 shadow-sm">
         العروض قابلة للتغيير — تأكيد العرض والسعر بيكون على واتساب وقت الطلب.
         {" "}

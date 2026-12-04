@@ -43,7 +43,7 @@ export default function ProductVisual({
         <img
           src={firstImage}
           alt={product.name}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain"
           loading={large ? "eager" : "lazy"}
         />
         {product.images && product.images.length > 1 && (
